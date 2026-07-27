@@ -46,4 +46,3 @@ La base de données SQLite (`pocketsigb.db`) est créée automatiquement au prem
 
 - Pas d'authentification (un seul niveau d'accès, pensé pour un usage perso/local)
 - La réservation se fait via l'ID numérique de l'usager (visible dans l'URL de sa fiche) plutôt qu'une recherche intégrée
-- Pas de gestion de dates d'échéance / retard automatique (la date de retour prévue n'est pas encore exploitée dans l'UI)
