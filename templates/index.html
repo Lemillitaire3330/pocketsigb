@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Accueil - PocketSIGB{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="num">{{ nb_usagers }}</div>
+        <div class="label">Usagers</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ nb_documents }}</div>
+        <div class="label">Documents</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ nb_emprunts_cours }}</div>
+        <div class="label">Emprunts en cours</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ nb_reservations }}</div>
+        <div class="label">Réservations</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ nb_blacklist }}</div>
+        <div class="label">Usagers blacklistés</div>
+    </div>
+    <div class="stat-box" style="{{ 'border:2px solid var(--danger)' if nb_retards > 0 }}">
+        <div class="num" style="{{ 'color:var(--danger)' if nb_retards > 0 }}">{{ nb_retards }}</div>
+        <div class="label">Emprunts en retard</div>
+    </div>
+</div>
+
+<h2>Actions rapides</h2>
+<div class="btn-row">
+    <a class="btn" href="{{ url_for('creer_usager', type_usager='particulier') }}">+ Usager</a>
+    <a class="btn" href="{{ url_for('creer_usager', type_usager='entreprise') }}">+ Entreprise</a>
+    <a class="btn" href="{{ url_for('creer_usager', type_usager='staff') }}">+ Staff</a>
+    <a class="btn btn-outline" href="{{ url_for('creer_document') }}">+ Document</a>
+</div>
+{% endblock %}

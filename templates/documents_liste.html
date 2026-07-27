@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Documents - PocketSIGB{% endblock %}
+{% block content %}
+<h1>Documents</h1>
+
+<div class="btn-row">
+    <a class="btn btn-sm" href="{{ url_for('creer_document') }}">+ Nouveau document</a>
+</div>
+
+<form class="searchbar" method="get">
+    <input type="text" name="q" placeholder="Rechercher (titre, auteur, ISBN...)" value="{{ q }}">
+    <button class="btn btn-sm" type="submit">🔍</button>
+</form>
+
+<div class="tabs">
+    <a href="{{ url_for('liste_documents', q=q) }}" class="{{ 'active' if not statut_filtre }}">Tous</a>
+    {% for key, label in statuts.items() %}
+    <a href="{{ url_for('liste_documents', q=q, statut=key) }}" class="{{ 'active' if statut_filtre == key }}">{{ label.split(' ')[0] }}</a>
+    {% endfor %}
+</div>
+
+{% if documents %}
+    {% for d in documents %}
+    <div class="card">
+        <a class="card-link" href="{{ url_for('fiche_document', document_id=d.id) }}">
+            <div class="card-title">{{ d.titre }}</div>
+            <div class="card-sub">{{ d.auteur }}{% if d.isbn %} &middot; ISBN {{ d.isbn }}{% endif %}</div>
+            <div style="margin-top:0.4rem;">
+                <span class="badge badge-{{ d.statut }}">{{ statuts[d.statut] }}</span>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">Aucun document trouvé.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Modifier {{ usager.nom_affichage }} - PocketSIGB{% endblock %}
+{% block content %}
+
+<h1>Modifier l'usager</h1>
+<div class="muted" style="margin-bottom:1rem;">
+    {{ types[usager.type_usager] }} &middot; n° {{ usager.numero_interne }}
+</div>
+
+<form method="post">
+    <label>Numéro d'identification interne</label>
+    <input type="text" name="numero_interne" value="{{ usager.numero_interne }}" required>
+
+    {% if usager.type_usager == 'entreprise' %}
+        <label>Raison sociale *</label>
+        <input type="text" name="raison_sociale" required value="{{ usager.raison_sociale or '' }}">
+
+        <label>Contact référent</label>
+        <input type="text" name="contact_referent" value="{{ usager.contact_referent or '' }}">
+    {% else %}
+        <label>Nom *</label>
+        <input type="text" name="nom" required value="{{ usager.nom or '' }}">
+
+        <label>Prénom *</label>
+        <input type="text" name="prenom" required value="{{ usager.prenom or '' }}">
+
+        <label>Âge</label>
+        <input type="number" name="age" min="0" max="120" value="{{ usager.age or '' }}">
+    {% endif %}
+
+    <label>Adresse</label>
+    <input type="text" name="adresse" value="{{ usager.adresse or '' }}">
+
+    <label>Email</label>
+    <input type="email" name="email" value="{{ usager.email or '' }}">
+
+    <label>Téléphone</label>
+    <input type="tel" name="telephone" value="{{ usager.telephone or '' }}">
+
+    <div class="btn-row" style="margin-top:1rem;">
+        <button type="submit" class="btn">Enregistrer</button>
+        <a href="{{ url_for('fiche_usager', usager_id=usager.id) }}" class="btn btn-outline">Annuler</a>
+    </div>
+</form>
+{% endblock %}

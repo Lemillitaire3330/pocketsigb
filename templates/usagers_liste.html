@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Usagers - PocketSIGB{% endblock %}
+{% block content %}
+<h1>Usagers</h1>
+
+<div class="btn-row">
+    <a class="btn btn-sm" href="{{ url_for('creer_usager', type_usager='particulier') }}">+ Particulier</a>
+    <a class="btn btn-sm" href="{{ url_for('creer_usager', type_usager='entreprise') }}">+ Entreprise</a>
+    <a class="btn btn-sm" href="{{ url_for('creer_usager', type_usager='staff') }}">+ Staff</a>
+</div>
+
+<form class="searchbar" method="get">
+    <input type="text" name="q" placeholder="Rechercher (nom, email, n°...)" value="{{ q }}">
+    <button class="btn btn-sm" type="submit">🔍</button>
+</form>
+
+<div class="tabs">
+    <a href="{{ url_for('liste_usagers', q=q) }}" class="{{ 'active' if not type_filtre }}">Tous</a>
+    {% for key, label in types.items() %}
+    <a href="{{ url_for('liste_usagers', q=q, type=key) }}" class="{{ 'active' if type_filtre == key }}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if usagers %}
+    {% for u in usagers %}
+    <div class="card">
+        <a class="card-link" href="{{ url_for('fiche_usager', usager_id=u.id) }}">
+            <div class="card-title">{{ u.nom_affichage }}</div>
+            <div class="card-sub">
+                n° {{ u.numero_interne }} &middot;
+                {{ u.nb_emprunts_en_cours }}/{{ u.limite_emprunts }} emprunts
+            </div>
+            <div style="margin-top:0.4rem;">
+                <span class="badge badge-{{ u.type_usager }}">{{ types[u.type_usager] }}</span>
+                {% if u.blackliste %}<span class="badge badge-blackliste">Blacklisté</span>{% endif %}
+                {% if u.est_en_retard %}<span class="badge badge-indisponible">⚠ En retard</span>{% endif %}
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">Aucun usager trouvé.</div>
+{% endif %}
+{% endblock %}

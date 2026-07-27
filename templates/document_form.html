@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Nouveau document - PocketSIGB{% endblock %}
+{% block content %}
+<h1>Nouveau document</h1>
+
+<form method="post">
+    <label>Titre *</label>
+    <input type="text" name="titre" required value="{{ form.titre or '' }}">
+
+    <label>Auteur *</label>
+    <input type="text" name="auteur" required value="{{ form.auteur or '' }}">
+
+    <label>ISBN (facultatif)</label>
+    <input type="text" name="isbn" value="{{ form.isbn or '' }}">
+
+    <div class="btn-row">
+        <button type="submit" class="btn">Ajouter le document</button>
+        <a href="{{ url_for('liste_documents') }}" class="btn btn-outline">Annuler</a>
+    </div>
+</form>
+{% endblock %}

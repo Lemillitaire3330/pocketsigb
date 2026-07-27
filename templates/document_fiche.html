@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ document.titre }} - PocketSIGB{% endblock %}
+{% block content %}
+
+<h1>{{ document.titre }}</h1>
+<div class="card-sub" style="margin-bottom:0.6rem;">{{ document.auteur }}{% if document.isbn %} &middot; ISBN {{ document.isbn }}{% endif %}</div>
+
+<span class="badge badge-{{ document.statut }}">{{ statuts[document.statut] }}</span>
+
+{% if document.justification_statut %}
+<div class="card" style="margin-top:0.8rem;">
+    <strong>Justification :</strong> {{ document.justification_statut }}
+</div>
+{% endif %}
+
+<h2>Changer le statut</h2>
+<div class="card">
+    <form method="post" action="{{ url_for('changer_statut_document', document_id=document.id) }}">
+        <label>Nouveau statut</label>
+        <select name="statut" id="statut-select" onchange="toggleJustif()">
+            {% for key, label in statuts.items() %}
+            <option value="{{ key }}" {{ 'selected' if document.statut == key }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <div id="justif-field">
+            <label>Justification (obligatoire si indisponible, conseillée si en magasin)</label>
+            <textarea name="justification" placeholder="Ex : exemplaire abîmé, en cours de réparation...">{{ document.justification_statut or '' }}</textarea>
+        </div>
+
+        <button class="btn btn-sm" type="submit" style="margin-top:0.6rem;">Mettre à jour le statut</button>
+    </form>
+</div>
+
+{% if document.statut in ['disponible', 'en_magasin'] %}
+<h2>Réserver ce document</h2>
+<div class="card">
+    <form method="post" action="{{ url_for('reserver_document', document_id=document.id) }}">
+        <label>ID usager</label>
+        <input type="text" name="usager_id" required placeholder="ex : 3">
+        <div class="field-help">L'ID de l'usager est visible dans l'URL de sa fiche (ex : /usagers/3).</div>
+        <button class="btn btn-sm" type="submit" style="margin-top:0.6rem;">Réserver</button>
+    </form>
+</div>
+{% endif %}
+
+<h2>Supprimer ce document</h2>
+<div class="card">
+    <form method="post" action="{{ url_for('supprimer_document', document_id=document.id) }}"
+          onsubmit="return confirm('Confirmer la suppression définitive de ce document ?');">
+        <label>Motif (obligatoire)</label>
+        <textarea name="motif" required placeholder="Ex : perdu, détruit, désherbage..."></textarea>
+        <button class="btn btn-danger btn-sm" type="submit" style="margin-top:0.6rem;">Supprimer le document</button>
+    </form>
+</div>
+
+<hr class="divider">
+<h2>Historique</h2>
+{% if historique %}
+<table class="history">
+    <tr><th>Usager</th><th>Statut</th><th>Date</th></tr>
+    {% for e in historique %}
+    <tr>
+        <td><a href="{{ url_for('fiche_usager', usager_id=e.usager.id) }}">{{ e.usager.nom_affichage }}</a></td>
+        <td>
+            {% if e.statut == 'en_cours' %}En cours
+            {% elif e.statut == 'rendu' %}Rendu
+            {% elif e.statut == 'reservation' %}Réservation
+            {% else %}{{ e.statut }}{% endif %}
+        </td>
+        <td>{{ e.date_emprunt.strftime('%d/%m/%Y') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="muted">Aucun historique pour ce document.</div>
+{% endif %}
+
+<script>
+function toggleJustif() {
+    var sel = document.getElementById('statut-select').value;
+    var field = document.getElementById('justif-field');
+    field.style.display = (sel === 'indisponible' || sel === 'en_magasin') ? 'block' : 'none';
+}
+window.onload = toggleJustif;
+</script>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ usager.nom_affichage }} - PocketSIGB{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
+    <h1 style="margin:0;">{{ usager.nom_affichage }}</h1>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('modifier_usager', usager_id=usager.id) }}">✏️ Modifier</a>
+</div>
+
+<div style="margin-bottom:0.8rem;">
+    <span class="badge badge-{{ usager.type_usager }}">
+        {{ {'particulier':'Particulier','entreprise':'Entreprise','staff':'Staff'}[usager.type_usager] }}
+    </span>
+    {% if usager.blackliste %}<span class="badge badge-blackliste">Blacklisté</span>{% endif %}
+    {% if usager.est_en_retard %}<span class="badge badge-indisponible">⚠ En retard</span>{% endif %}
+</div>
+
+{% if usager.est_en_retard %}
+<div class="flash flash-warning">
+    ⛔ Cet usager a <strong>{{ usager.emprunts_en_retard | length }} document(s) en retard</strong>. Les nouveaux emprunts sont bloqués jusqu'au retour de tous les documents en souffrance.
+</div>
+{% endif %}
+
+<div class="card">
+    <div><strong>N° interne :</strong> {{ usager.numero_interne }}</div>
+    {% if usager.type_usager == 'entreprise' %}
+        {% if usager.contact_referent %}<div><strong>Contact référent :</strong> {{ usager.contact_referent }}</div>{% endif %}
+    {% else %}
+        {% if usager.age %}<div><strong>Âge :</strong> {{ usager.age }} ans</div>{% endif %}
+    {% endif %}
+    {% if usager.adresse %}<div><strong>Adresse :</strong> {{ usager.adresse }}</div>{% endif %}
+    {% if usager.email %}<div><strong>Email :</strong> {{ usager.email }}</div>{% endif %}
+    {% if usager.telephone %}<div><strong>Téléphone :</strong> {{ usager.telephone }}</div>{% endif %}
+    <div><strong>Emprunts en cours :</strong> {{ usager.nb_emprunts_en_cours }} / {{ usager.limite_emprunts }}</div>
+    <div><strong>Retards cumulés :</strong> {{ usager.nb_retards }}</div>
+    {% if usager.blackliste %}
+        <div style="color:var(--danger); margin-top:0.4rem;"><strong>Motif blacklist :</strong> {{ usager.motif_blacklist }}</div>
+    {% endif %}
+</div>
+
+{% if usager.blackliste %}
+<form method="post" action="{{ url_for('reactiver_usager', usager_id=usager.id) }}">
+    <button class="btn btn-block" type="submit">Réactiver l'usager</button>
+</form>
+{% else %}
+
+<h2>Modifier les permissions</h2>
+<div class="card">
+    <form method="post" action="{{ url_for('modifier_permissions', usager_id=usager.id) }}">
+        <label>Limite d'emprunts simultanés</label>
+        <input type="number" name="limite_emprunts" min="0" value="{{ usager.limite_emprunts }}">
+        <button class="btn btn-sm" type="submit" style="margin-top:0.6rem;">Mettre à jour</button>
+    </form>
+</div>
+
+<h2>Emprunter un document</h2>
+<div class="card">
+    {% if documents_dispo %}
+    <form method="post" action="{{ url_for('emprunter_document', usager_id=usager.id) }}">
+        <label>Document disponible</label>
+        <select name="document_id" required>
+            {% for d in documents_dispo %}
+            <option value="{{ d.id }}">{{ d.titre }} — {{ d.auteur }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-sm" type="submit" style="margin-top:0.6rem;"
+            {{ 'disabled' if usager.quota_restant <= 0 or usager.est_en_retard }}>
+            Emprunter
+        </button>
+        {% if usager.quota_restant <= 0 %}
+            <div class="field-help" style="color:var(--danger);">Quota atteint, impossible d'emprunter.</div>
+        {% elif usager.est_en_retard %}
+            <div class="field-help" style="color:var(--danger);">Emprunt bloqué : document(s) en retard à régulariser.</div>
+        {% endif %}
+    </form>
+    {% else %}
+        <div class="muted">Aucun document disponible actuellement.</div>
+    {% endif %}
+</div>
+
+<h2>Documents actuellement empruntés</h2>
+{% if usager.emprunts_en_cours %}
+    {% for e in usager.emprunts_en_cours %}
+    <div class="card" style="{{ 'border-color:var(--danger);' if e.est_en_retard }}">
+        <div class="card-title">
+            {{ e.document.titre }}
+            {% if e.est_en_retard %}
+                <span class="badge badge-indisponible">⚠ {{ e.jours_de_retard }}j de retard</span>
+            {% endif %}
+        </div>
+        <div class="card-sub">
+            {{ e.document.auteur }} &middot; emprunté le {{ e.date_emprunt.strftime('%d/%m/%Y') }}
+            {% if e.date_retour_prevue %}
+             &middot; à rendre le <strong>{{ e.date_retour_prevue.strftime('%d/%m/%Y') }}</strong>
+            {% endif %}
+        </div>
+        <form method="post" action="{{ url_for('rendre_document', emprunt_id=e.id) }}" style="margin-top:0.5rem;">
+            <button class="btn btn-sm {{ 'btn-danger' if e.est_en_retard else 'btn-outline' }}" type="submit">Marquer comme rendu</button>
+        </form>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="muted">Aucun emprunt en cours.</div>
+{% endif %}
+
+<h2>Blacklister cet usager</h2>
+<div class="card">
+    <form method="post" action="{{ url_for('blacklister_usager', usager_id=usager.id) }}"
+          onsubmit="return confirm('Confirmer le blacklistage de cet usager ?');">
+        <label>Motif (obligatoire)</label>
+        <textarea name="motif" required placeholder="Ex : documents non rendus, comportement abusif..."></textarea>
+        <button class="btn btn-danger btn-sm" type="submit" style="margin-top:0.6rem;">Blacklister</button>
+    </form>
+</div>
+{% endif %}
+
+<hr class="divider">
+<h2>Historique</h2>
+{% if historique %}
+<table class="history">
+    <tr><th>Document</th><th>Statut</th><th>Date</th></tr>
+    {% for e in historique %}
+    <tr>
+        <td>{{ e.document.titre }}</td>
+        <td>
+            {% if e.statut == 'en_cours' %}En cours
+            {% elif e.statut == 'rendu' %}Rendu
+            {% elif e.statut == 'reservation' %}Réservation
+            {% else %}{{ e.statut }}{% endif %}
+        </td>
+        <td>{{ e.date_emprunt.strftime('%d/%m/%Y') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="muted">Aucun historique pour cet usager.</div>
+{% endif %}
+
+{% endblock %}

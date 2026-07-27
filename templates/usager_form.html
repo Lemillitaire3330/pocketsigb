@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Nouvel usager - PocketSIGB{% endblock %}
+{% block content %}
+<h1>Nouvel usager &middot; {{ types[type_usager] }}</h1>
+
+<form method="post">
+    <label>Numéro d'identification interne</label>
+    <input type="text" name="numero_interne" placeholder="Laisser vide pour génération automatique" value="{{ form.numero_interne or '' }}">
+    <div class="field-help">Si vide, un numéro sera généré automatiquement.</div>
+
+    {% if type_usager == 'entreprise' %}
+        <label>Raison sociale *</label>
+        <input type="text" name="raison_sociale" required value="{{ form.raison_sociale or '' }}">
+
+        <label>Contact référent</label>
+        <input type="text" name="contact_referent" placeholder="Nom de la personne à contacter" value="{{ form.contact_referent or '' }}">
+    {% else %}
+        <label>Nom *</label>
+        <input type="text" name="nom" required value="{{ form.nom or '' }}">
+
+        <label>Prénom *</label>
+        <input type="text" name="prenom" required value="{{ form.prenom or '' }}">
+
+        <label>Âge</label>
+        <input type="number" name="age" min="0" max="120" value="{{ form.age or '' }}">
+    {% endif %}
+
+    <label>Adresse</label>
+    <input type="text" name="adresse" value="{{ form.adresse or '' }}">
+
+    <label>Email</label>
+    <input type="email" name="email" value="{{ form.email or '' }}">
+
+    <label>Téléphone</label>
+    <input type="tel" name="telephone" value="{{ form.telephone or '' }}">
+
+    {% if type_usager == 'staff' %}
+        <label>Limite d'emprunts simultanés (custom)</label>
+        <input type="number" name="limite_emprunts" min="0" value="{{ form.limite_emprunts or 50 }}">
+        <div class="field-help">Par défaut : 50 pour le staff (modifiable ensuite).</div>
+    {% else %}
+        <div class="field-help">Limite d'emprunts par défaut : {{ 25 if type_usager == 'entreprise' else 10 }} documents (modifiable après création).</div>
+    {% endif %}
+
+    <div class="btn-row">
+        <button type="submit" class="btn">Créer l'usager</button>
+        <a href="{{ url_for('liste_usagers') }}" class="btn btn-outline">Annuler</a>
+    </div>
+</form>
+{% endblock %}
